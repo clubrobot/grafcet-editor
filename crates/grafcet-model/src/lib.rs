@@ -1,14 +1,31 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
+pub struct Grafcet {
+    pub initial_step: Step,
+    pub transitions: Vec<Transition>,
+    pub steps: Vec<Step>,
+    pub adjacency_matrix: Vec<Vec<bool>>,
+    pub action_symbols: Vec<Symbol>,
+    pub condition_symbols: Vec<Symbol>,
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+pub struct Step {
+    pub id: String,
+    pub action_symbol: Symbol,
+    pub synchronizing: bool,
+}
 
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
+pub struct Transition {
+    pub id: String,
+    pub condition_symbol: Symbol,
+    pub synchronizing: bool,
+}
+
+pub enum SymbolType {
+    Action,
+    Condition,
+}
+
+pub struct Symbol {
+    pub id: String,
+    pub symbol_type: SymbolType,
+    pub content: String,
 }
