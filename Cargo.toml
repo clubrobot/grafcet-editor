@@ -1,0 +1,9 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+license = "AGPL-3"
+license-file = "LICENSE"
+version = "0.1.0"
+edition = "2024"

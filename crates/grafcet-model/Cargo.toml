@@ -1,0 +1,7 @@
+[package]
+name = "grafcet-model"
+license.workspace = true
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
