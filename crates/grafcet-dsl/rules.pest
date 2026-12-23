@@ -1,22 +1,20 @@
 /// Un fichier commence par la version du langage
-version_descriptor = { "graphe-description-language-version" ~ WHITE_SPACE ~ float ~ NEWLINE }
-/// Un nombre flottant
-float = { ASCII_DIGIT+ ~ ("." ~ ASCII_DIGIT+)? }
+version_descriptor = ${ "graphe-description-language-version " ~ version ~ NEWLINE }
+/// La version est un entier
+version = { ASCII_DIGIT+ }
 
-/// Un commentaire commence par "//" et se termine par un saut de ligne
-comment = { "//" ~ ANY* ~ NEWLINE }
+    /// Les sections ont un contenu spécialisé et un ordre fixe dans le fichier.
+metadata_section = { "_metadata:" ~ metadata }
+transition_symbol_section = { "_condition_symbols:" ~ symbol_definition+ }
+action_symbol_section = { "_action_symbols:" ~ symbol_definition+ }
+synchronizing_list_section = { "_synchronizing_nodes:" ~ synchronization_list+ }
+transitions_section = { "_transitions:" ~ node_definition+ }
+steps_section = { "_steps:" ~ node_definition+ }
+relations_section = { "_relations:" ~ relation+ }
 
-/// Une section commence par un nom de section suivi d'un ":" et d'un contenu puis d'une autre section ou de la fin du fichier
-section = { section_name ~ ":" ~ comment? ~ NEWLINE ~ section_content}
-/// Un nom de section est un "_" suivi d'une des sections définies dans section_list
-section_name = { "_" ~ section_list }
-/// Une liste de sections possibles
-section_list = { "transitions" | "steps" | "action_symbols" | "condition_symbols" | "relations" | "synchronizing_nodes" }
-/// Le contenu d'une section est une liste de définitions de symboles, de relations, de définitions de noeuds ou de listes de synchronisation
-section_content = { (!(section_name | EOI) ~ (symbol_definition+ | relation+ | node_definition+ | synchronization_list+))* }
 
 /// Un sym est une chaine de caractères alphanumériques, "_" ou "-"
-sym = { (ASCII_ALPHANUMERIC | "_" | "-" )+ }
+sym = @{ (ASCII_ALPHANUMERIC | "_" | "-" )+ }
 /// Une définition de symbole est un sym suivi d'un "=" et d'un contenu entre accolades
 symbol_definition = { sym ~ "=" ~ "{" ~ symbol_content ~ "}" }
 /// Le contenu d'un symbole peut contenir des accolades équilibrées
@@ -31,8 +29,18 @@ node_definition = { sym ~ "=" ~ sym ~ ";" }
 /// Une liste de synchronisation est une liste de sym séparés par des "," et terminée par un ";"
 synchronization_list = { sym ~ ("," ~ sym)* ~ ";" }
 
+metadata = { (initial)* }
+initial = { "initial" ~ "=" ~ sym ~ ";" }
 
 
-/// Un fichier commence par la version du langage, suivi de sections
-file = { SOI ~ version_descriptor ~ section+ ~ EOI }
-WHITESPACE = _{" "}
+/// Metadata, transition/action symbols, optional synchronization list, transitions, steps, relations.
+file = { SOI ~ version_descriptor
+	~ metadata_section
+	~ transition_symbol_section
+	~ action_symbol_section
+	~ synchronizing_list_section?
+	~ transitions_section
+	~ steps_section
+	~ relations_section
+	~ EOI }
+WHITESPACE = _{" " | "\t" | NEWLINE}
