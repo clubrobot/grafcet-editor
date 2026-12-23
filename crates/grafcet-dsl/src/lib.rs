@@ -8,6 +8,7 @@ use grafcet_model::*;
 
 pub const MIN_VERSION: u8 = 1;
 pub const MAX_VERSION: u8 = 1;
+pub const CURRENT_VERSION: u8 = 1;
 
 #[derive(Parser)]
 #[grammar = "rules.pest"]
@@ -158,4 +159,82 @@ pub fn parse(input: &str) -> Result<Grafcet, GrafcetParsingError<'_>> {
         action_symbols,
         condition_symbols,
     })
+}
+
+pub fn export(input_graph: &Grafcet) -> String {
+    let metadata_content = format!("initial = {initial_step_id}", initial_step_id = input_graph.initial_step.id);
+    let mut condition_symbols_string = String::new();
+    input_graph.condition_symbols.iter().for_each(|symbol| {
+        condition_symbols_string.push_str(&format!("{id} = {{{content}}}\n", id = symbol.id, content = symbol.content));
+    });
+    let mut action_symbols_string = String::new();
+    input_graph.action_symbols.iter().for_each(|symbol| {
+        action_symbols_string.push_str(&format!("{id} = {{{content}}}\n", id = symbol.id, content = symbol.content));
+    });
+    let synchronizing_steps_section_head = "_synchronizing_steps:\n".to_string();
+    let mut synchronizing_steps_content = String::new();
+    input_graph.steps.iter().filter(|step| step.synchronizing).for_each(|step| {
+        synchronizing_steps_content.push_str(&format!("{id},", id = step.id));
+    });
+    input_graph.transitions.iter().filter(|transition| transition.synchronizing).for_each(|transition| {
+        synchronizing_steps_content.push_str(&format!("{id},", id = transition.id));
+    });
+    let mut synchronizing_steps_section = String::new();
+    if !synchronizing_steps_content.is_empty() {
+        synchronizing_steps_section.push_str(&synchronizing_steps_section_head);
+        synchronizing_steps_section.push_str(&synchronizing_steps_content);
+        synchronizing_steps_section.pop();
+        synchronizing_steps_section.push_str(";\n");
+    }
+    let mut transitions_string = String::new();
+    input_graph.transitions.iter().for_each(|transition| {
+       transitions_string.push_str(&format!("{id} = {symbol_id};\n", id = transition.id, symbol_id = transition.condition_symbol.id));
+    });
+    let mut steps_string = String::new();
+    input_graph.steps.iter().for_each(|step| {
+        steps_string.push_str(&format!("{id} = {symbol_id};\n", id = step.id, symbol_id = step.action_symbol.id));
+    });
+    let mut relations_string = String::new();
+    for (i, row) in input_graph.adjacency_matrix.iter().enumerate() {
+        for (j, &value) in row.iter().enumerate() {
+            if value {
+                let get_node_id = |index: usize| {
+                    if index >= input_graph.steps.len() {
+                        &input_graph.transitions[index - input_graph.steps.len()].id
+                    } else {
+                        &input_graph.steps[index].id
+                    }
+                };
+                let source = get_node_id(i);
+                let target = get_node_id(j);
+                relations_string.push_str(&format!("{source} -> {target};\n", source = source, target = target));
+            }
+        }
+    }
+    format!(
+r###"graphe-description-language-version {version_number}
+
+_metadata:
+{metadata_content}
+
+_condition_symbols:
+{condition_symbols}
+_action_symbols:
+{action_symbols}
+{synchronizing_steps_section}
+_transitions:
+{transitions}
+_steps:
+{steps}
+_relations:
+{relations}"###,
+        version_number = CURRENT_VERSION,
+        metadata_content = metadata_content,
+        condition_symbols = condition_symbols_string,
+        action_symbols = action_symbols_string,
+        synchronizing_steps_section = synchronizing_steps_section,
+        transitions = transitions_string,
+        steps = steps_string,
+        relations = relations_string
+    )
 }
