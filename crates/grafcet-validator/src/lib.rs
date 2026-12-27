@@ -1,3 +1,4 @@
+#![doc = include_str!("../README.md")]
 use grafcet_model::{Grafcet, Symbol, SymbolType};
 
 #[derive(Debug, PartialEq, Eq)]
