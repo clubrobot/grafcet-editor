@@ -64,6 +64,9 @@ version = "0.1.0"
 [[package]]
 name = "grafcet-validator"
 version = "0.1.0"
+dependencies = [
+ "grafcet-model",
+]
 
 [[package]]
 name = "libc"
