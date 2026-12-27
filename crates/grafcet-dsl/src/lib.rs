@@ -1,3 +1,4 @@
+#![doc = include_str!("../README.md")]
 use pest::Parser;
 use pest::error::Error;
 use pest::iterators::Pairs;
@@ -6,23 +7,37 @@ use std::sync::Arc;
 
 use grafcet_model::*;
 
+/// La version minimale supportée du langage de description de graphe (GDL).
 pub const MIN_VERSION: u8 = 1;
+/// La version maximale supportée du langage de description de graphe (GDL).
 pub const MAX_VERSION: u8 = 1;
+/// La version actuelle du langage de description de graphe (GDL).
 pub const CURRENT_VERSION: u8 = 1;
 
+/// Le parser pour le langage de description de graphe (GDL).
+///
+/// Le parser est généré par Pest à partir de la grammaire définie dans le fichier `rules.pest`.
+/// Il analyse le texte d'entrée et produit un AST représentant la structure du graphe.
 #[derive(Parser)]
 #[grammar = "rules.pest"]
 pub struct GrafcetParser;
 
+/// Représente les erreurs pouvant survenir lors de l'analyse d'un fichier GDL.
 #[derive(Debug)]
 pub enum GrafcetParsingError<'a> {
+    /// Une erreur générée par le parser Pest lors de l'analyse syntaxique.
     ParserError(Error<Rule>),
+    /// Une erreur indiquant que le fichier GDL est incomplet ou mal formé.
     IncompleteFile,
+    /// Une erreur indiquant que la version du fichier GDL n'est pas supportée.
     VersionError,
+    /// Une erreur générique indiquant qu'une erreur inconnue s'est produite.
     UnknownError,
+    /// Une erreur indiquant qu'une erreur spécifique s'est produite lors de l'analyse du contenu du fichier GDL.
     ParsingError(&'a str),
 }
 
+/// Analyse le texte d'entrée grâce au parseur généré par Pest, vérifie que la version du fichier est supportée, et retourne l'AST représentant la structure du graphe.
 pub fn parse_input(input: &str) -> Result<Pairs<'_, Rule>, GrafcetParsingError<'_>> {
     let pairs = GrafcetParser::parse(Rule::file, input)
         .map_err(GrafcetParsingError::ParserError)?;
@@ -46,6 +61,10 @@ pub fn parse_input(input: &str) -> Result<Pairs<'_, Rule>, GrafcetParsingError<'
     Ok(pairs)
 }
 
+/// Analyse le texte d'entrée puis construit un objet `Grafcet` représentant le graphe décrit dans le fichier GDL.
+///
+/// Diverses vérifications sur la structure du graphe sont effectuées, si des données ne sont pas trouvées une erreur `IncompleteFile` est retournée.
+/// Si des erreurs plus précises sont détectées, une erreur `ParsingError` est retournée avec un message décrivant le problème.
 pub fn parse(input: &str) -> Result<Grafcet, GrafcetParsingError<'_>> {
     let mut ast = parse_input(input)?;
 
@@ -161,6 +180,7 @@ pub fn parse(input: &str) -> Result<Grafcet, GrafcetParsingError<'_>> {
     })
 }
 
+/// Construit une représentation GDL d'un objet `Grafcet`.
 pub fn export(input_graph: &Grafcet) -> String {
     let metadata_content = format!("initial = {initial_step_id}", initial_step_id = input_graph.initial_step.id);
     let mut condition_symbols_string = String::new();
