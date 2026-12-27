@@ -21,6 +21,9 @@ pub enum ValidationError {
     },
 }
 
+/// Valide un graphe en vérifiant que deux actions ne sont pas directement connectés,
+/// que tous les symboles sont déclarés et que la matrice d'adjacence est bien formée.
+///
 pub fn validate(grafcet: &Grafcet) -> Result<(), Vec<ValidationError>> {
     let mut errors = Vec::new();
 
@@ -94,6 +97,7 @@ pub fn validate(grafcet: &Grafcet) -> Result<(), Vec<ValidationError>> {
     }
 }
 
+/// Vérifie si le symbole a le type attendu.
 fn has_type(symbol: &Symbol, expected_type: &SymbolType) -> bool {
     match expected_type {
         SymbolType::Action => matches!(&symbol.symbol_type, &SymbolType::Action),
@@ -101,6 +105,7 @@ fn has_type(symbol: &Symbol, expected_type: &SymbolType) -> bool {
     }
 }
 
+/// Vérifie si le symbole est déclaré dans la liste des déclarations et a le type attendu.
 fn is_declared(
     symbol: &Symbol,
     declarations: &[std::sync::Arc<Symbol>],
