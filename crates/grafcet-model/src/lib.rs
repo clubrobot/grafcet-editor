@@ -1,3 +1,4 @@
+#![doc = include_str!("../README.md")]
 use std::sync::Arc;
 
 /// Représente un graphe de Grafcet.
