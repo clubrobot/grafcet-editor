@@ -198,15 +198,9 @@ pub fn export(input_graph: &Grafcet) -> String {
     for (i, row) in input_graph.adjacency_matrix.iter().enumerate() {
         for (j, &value) in row.iter().enumerate() {
             if value {
-                let get_node_id = |index: usize| {
-                    if index >= input_graph.steps.len() {
-                        &input_graph.transitions[index - input_graph.steps.len()].id
-                    } else {
-                        &input_graph.steps[index].id
-                    }
-                };
-                let source = get_node_id(i);
-                let target = get_node_id(j);
+
+                let source = get_node_id(input_graph, i);
+                let target = get_node_id(input_graph, j);
                 relations_string.push_str(&format!("{source} -> {target};\n", source = source, target = target));
             }
         }

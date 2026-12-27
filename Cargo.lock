@@ -44,6 +44,9 @@ version = "0.1.0"
 [[package]]
 name = "grafcet-codegen"
 version = "0.1.0"
+dependencies = [
+ "grafcet-model",
+]
 
 [[package]]
 name = "grafcet-dsl"

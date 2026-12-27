@@ -9,6 +9,33 @@ pub struct Grafcet {
     pub condition_symbols: Vec<Arc<Symbol>>,
 }
 
+pub enum Node {
+    Step(Step),
+    Transition(Transition),
+}
+
+pub fn get_node_id(input_graph: &Grafcet, index: usize) -> &str {
+    if index >= input_graph.steps.len() {
+        &input_graph.transitions[index - input_graph.steps.len()].id
+    } else {
+        &input_graph.steps[index].id
+    }
+}
+
+pub fn get_node_idx(input_graph: &Grafcet, node_id: &str) -> Option<usize> {
+    for (i, step) in input_graph.steps.iter().enumerate() {
+        if step.id == node_id {
+            return Some(i);
+        }
+    }
+    for (i, transition) in input_graph.transitions.iter().enumerate() {
+        if transition.id == node_id {
+            return Some(i + input_graph.steps.len());
+        }
+    }
+    None
+}
+
 #[derive(Clone)]
 pub struct Step {
     pub id: String,

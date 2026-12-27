@@ -12,6 +12,7 @@
       <sourceFolder url="file://$MODULE_DIR$/crates/grafcet-cli/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/crates/grafcet-validator/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/crates/grafcet-dsl/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/crates/grafcet-codegen/tests" isTestSource="true" />
       <excludeFolder url="file://$MODULE_DIR$/target" />
     </content>
     <orderEntry type="inheritedJdk" />
