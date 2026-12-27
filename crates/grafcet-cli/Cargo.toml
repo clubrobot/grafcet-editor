@@ -5,3 +5,9 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+grafcet-codegen = { path = "../grafcet-codegen" }
+grafcet-dsl = { path = "../grafcet-dsl" }
+grafcet-model = { path = "../grafcet-model" }
+grafcet-validator = { path = "../grafcet-validator" }
+pest = "2.9.7"
