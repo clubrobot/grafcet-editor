@@ -6,6 +6,9 @@ pub fn generate_symbol_code(symbol: &Symbol) -> String {
     format!("#define {}(void * context) ({})\n", symbol.id, symbol.content.replace("\n", "\\\n\t")).to_string()
 }
 
+const START_MARKER: &str = "//######################\n// Generated code\n// Everything above is kept\n//######################\n\n";
+const END_MARKER: &str = "//######################\n// End of generated code\n// Everything below is kept\n//######################\n";
+
 fn generate_node_code(
     id: &str,
     symbol_name: &str,
@@ -57,7 +60,7 @@ pub fn generate_step_code(step: &Step, grafcet: &Grafcet) -> Option<String> {
 pub fn generate_grafcet_code_full(grafcet: &Grafcet) -> String {
     let mut code = String::new();
 
-    code.push_str("//######################\n// Generated code\n// Everything above is kept\n//######################\n\n");
+    code.push_str(START_MARKER);
     code.push_str("#include \"Grafcet.h\"\n\n");
     code.push_str("//######################\n// Action symbol definitions\n//######################\n\n");
     for symbol in &grafcet.action_symbols {
@@ -87,7 +90,7 @@ pub fn generate_grafcet_code_full(grafcet: &Grafcet) -> String {
 
     code.push_str(&format!("GLOBAL_CONTEXT->state_machine->setInitialStep({});\n", grafcet.initial_step.id));
     code.push_str("}\n");
-    code.push_str("//######################\n// End of generated code\n// Everything below is kept\n//######################\n");
+    code.push_str(END_MARKER);
     code
 }
 
@@ -98,14 +101,12 @@ pub fn write_grafcet_code_to_file(grafcet: &Grafcet, file_path: &str) -> std::io
     match file_read {
         Ok(mut file) => {
             file.read_to_string(&mut content)?;
-            let start_marker = "//######################\n// Generated code\n// Everything above is kept\n//######################\n";
-            let end_marker = "//######################\n// End of generated code\n// Everything below is kept\n//######################\n";
             let prefix: String;
             let mut suffix = String::new();
-            if let Some(start_index) = content.find(start_marker) {
+            if let Some(start_index) = content.find(START_MARKER) {
                 prefix = content[..start_index].to_string();
-                if let Some(end_index) = content.find(end_marker) {
-                    suffix = content[end_index + end_marker.len()..].to_string();
+                if let Some(end_index) = content.find(END_MARKER) {
+                    suffix = content[end_index + END_MARKER.len()..].to_string();
                 }
             } else {
                 prefix = content.clone();
