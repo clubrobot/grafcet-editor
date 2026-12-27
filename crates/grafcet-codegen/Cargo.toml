@@ -1,5 +1,6 @@
 [package]
 name = "grafcet-codegen"
+readme = "README.md"
 license.workspace = true
 version.workspace = true
 edition.workspace = true
