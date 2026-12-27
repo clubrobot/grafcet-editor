@@ -1,0 +1,46 @@
+/// Un fichier commence par la version du langage
+version_descriptor = ${ "graphe-description-language-version " ~ version ~ NEWLINE }
+/// La version est un entier
+version = { ASCII_DIGIT+ }
+
+    /// Les sections ont un contenu spécialisé et un ordre fixe dans le fichier.
+metadata_section = { "_metadata:" ~ metadata }
+transition_symbol_section = { "_condition_symbols:" ~ symbol_definition+ }
+action_symbol_section = { "_action_symbols:" ~ symbol_definition+ }
+synchronizing_list_section = { "_synchronizing_nodes:" ~ synchronization_list+ }
+transitions_section = { "_transitions:" ~ node_definition+ }
+steps_section = { "_steps:" ~ node_definition+ }
+relations_section = { "_relations:" ~ relation+ }
+
+
+/// Un sym est une chaine de caractères alphanumériques, "_" ou "-"
+sym = @{ (ASCII_ALPHANUMERIC | "_" | "-" )+ }
+/// Une définition de symbole est un sym suivi d'un "=" et d'un contenu entre accolades
+symbol_definition = { sym ~ "=" ~ "{" ~ symbol_content ~ "}" }
+/// Le contenu d'un symbole peut contenir des accolades équilibrées
+symbol_balanced_braces = { "{" ~ symbol_content ~ "}" }
+/// Le contenu d'un symbole est des accolades équilibrées ou tout ce qui n'est pas une accolade fermante
+symbol_content = { (symbol_balanced_braces | ( !"}" ~ ANY))* }
+
+/// Une relation est un sym suivi de "->" et d'un autre sym, suivi d'un ";"
+relation = { sym ~ "->" ~ sym ~ ";" }
+/// Une définition de noeud est un sym suivi d'un "=" et d'un autre sym représentant le symbole associé au noeud puis d'un ";"
+node_definition = { sym ~ "=" ~ sym ~ ";" }
+/// Une liste de synchronisation est une liste de sym séparés par des "," et terminée par un ";"
+synchronization_list = { sym ~ ("," ~ sym)* ~ ";" }
+
+metadata = { (initial)* }
+initial = { "initial" ~ "=" ~ sym ~ ";" }
+
+
+/// Metadata, transition/action symbols, optional synchronization list, transitions, steps, relations.
+file = { SOI ~ version_descriptor
+	~ metadata_section
+	~ transition_symbol_section
+	~ action_symbol_section
+	~ synchronizing_list_section?
+	~ transitions_section
+	~ steps_section
+	~ relations_section
+	~ EOI }
+WHITESPACE = _{" " | "\t" | NEWLINE}
